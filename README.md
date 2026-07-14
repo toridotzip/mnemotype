@@ -16,8 +16,8 @@
 7. Copy image files into `/srv/images`.
 8. Run the manifest script to generate `manifest.json`.
 9. Verify from a client device:
-   - Connect to `laccaria` SSID
-   - `ping laccaria.local`
-   - `ssh etcvi@laccaria.local`
+   - Connect to `{hostname}` SSID
+   - `ping {hostname}.local`
+   - `ssh etcvi@{hostname}.local`
    - Confirm nginx serves images/manifest.json correctly
 10. Push any local config changes back to the repo via a laptop connected to the AP (Pi has no internet post-setup).
