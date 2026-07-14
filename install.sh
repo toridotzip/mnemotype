@@ -34,7 +34,7 @@ echo "-> Upgrading default packages and removing old/unused packages"
 sudo apt update && sudo apt upgrade -y && sudo apt autoremove && sudo apt autoclean
 
 echo "-> Installing required packages (hostapd, dnsmasq, nginx)"
-sudo apt -y install hostapd dnsmasq nginx
+sudo apt -y install hostapd dnsmasq nginx avahi-daemon libnss-mdns
 
 echo "-> Masking wpa_supplicant and systemd-resolved"
 sudo systemctl stop wpa_supplicant 2>/dev/null || true
@@ -84,6 +84,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable hostapd
 sudo systemctl enable dnsmasq
 sudo systemctl enable systemd-networkd
+sudo systemctl enable avahi-daemon
 sudo systemctl enable nginx
 
 echo "-> Applying netplan config"
