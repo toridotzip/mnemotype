@@ -11,6 +11,7 @@ sudo ln -sf "$REPO_DIR/$HOSTNAME/hostapd.conf"   /etc/hostapd/hostapd.conf
 sudo ln -sf "$REPO_DIR/$HOSTNAME/hostapd.accept" /etc/hostapd/hostapd.accept
 sudo ln -sf "$REPO_DIR/$HOSTNAME/dnsmasq.conf"   /etc/dnsmasq.conf
 sudo ln -sf "$REPO_DIR/$HOSTNAME/01-netcfg.yaml"  /etc/netplan/01-netcfg.yaml
+sudo rm -f /etc/nginx/sites-enabled/default
 sudo ln -sf "$REPO_DIR/default" /etc/nginx/sites-enabled/default
 
 echo "-> Setting ownership and permissions on repo source files"
@@ -71,6 +72,12 @@ EOF
 
 echo "-> Creating webserver folder structure"
 sudo mkdir -p /srv/node-data/images
+sudo chown -R "$USER_NAME:www-data" /srv/node-data
+sudo chmod -R 750 /srv/node-data
+
+echo "-> Validating nginx config and restarting service"
+sudo nginx -t
+sudo systemctl restart nginx
 
 echo "-> Reloading systemd and enabling services"
 sudo systemctl daemon-reload

@@ -1,58 +1,23 @@
-# Myco Node Configs
+# Myco node configs
 
-## Install
+## Fresh SD card setup
 
-Symlink to relevant places:
-
-```
-sudo ln -sf ~/myco-conf/HOSTNAME/hostapd.conf /etc/hostapd/hostapd.conf
-sudo ln -sf ~/myco-conf/HOSTNAME/hostapd.accept /etc/hostapd/hostapd.accept
-sudo ln -sf ~/myco-conf/HOSTNAME/dnsmasq.conf /etc/dnsmasq.conf
-sudo ln -sf ~/myco-conf/HOSTNAME/01-netcfg.yaml /etc/netplan/01-netcfg.yaml
-```
-
-Fix permissions for dnsmasq:
-
-```
-sudo chown etcvi:etcvi
-chmod 644
-```
-
-And for the rest:
-
-```
-sudo chown etcvi:etcvi
-chmod 600
-```
-
-## Systemd Dropins
-
-For hostapd:
-
-```
-sudo systemctl edit hostapd
-
-[Unit]
-After=sys-subsystem-net-devices-wlan0.device
-Wants=sys-subsystem-net-devices-wlan0.device
-```
-
-For dnsmasq:
-
-```
-sudo systemctl edit dnsmasq
-
-[Unit]
-After=hostapd.service systemd-networkd.service
-Requires=hostapd.service
-Wants=systemd-networkd-wait-online.service
-After=systemd-networkd-wait-online.service
-```
-
-## Possible Issues
-
-The Pi 3 A+ wifi chip doesn't support ACS. Manually pick a channel.
-
-Dnsmasq had a port conflict on 53 with systemd-resolved, so resolved needs to be disabled.
-
-
+1. Flash Armbian minimal, boot, connect to private wifi.
+2. Bootstrap SSH keys (needs internet, do this before anything else):
+   ```bash
+   mkdir -p ~/.ssh && chmod 700 ~/.ssh
+   curl -s https://github.com/toridotzip.keys >> ~/.ssh/authorized_keys
+   chmod 600 ~/.ssh/authorized_keys
+   ```
+3. Clone `myco-conf` repo to `~/myco-conf`.
+4. Install any packages needed ahead of time (avahi-daemon, nginx, etc.) — no internet after install.sh runs.
+5. Run `install.sh` — symlinks configs, masks wpa_supplicant/systemd-resolved, sets up nginx, applies netplan.
+6. Reboot.
+7. Copy image files into `/srv/images`.
+8. Run the manifest script to generate `manifest.json`.
+9. Verify from a client device:
+   - Connect to `laccaria` SSID
+   - `ping laccaria.local`
+   - `ssh etcvi@laccaria.local`
+   - Confirm nginx serves images/manifest.json correctly
+10. Push any local config changes back to the repo via a laptop connected to the AP (Pi has no internet post-setup).
