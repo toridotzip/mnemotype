@@ -72,6 +72,9 @@ Wants=systemd-networkd-wait-online.service
 Requires=hostapd.service
 EOF
 
+echo "-> Unmasking hostapd"
+sudo systemctl unmask hostapd.service
+
 echo "-> Creating webserver folder structure"
 sudo mkdir -p /srv/node-data/images
 sudo chown -R "$USER_NAME:www-data" /srv/node-data
