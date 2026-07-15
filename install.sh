@@ -2,9 +2,15 @@
 # Deploy myco AP config onto a fresh Armbian install
 set -euo pipefail
 
-HOSTNAME="laccaria"
+HOSTNAME="inocybe"
 REPO_DIR="$HOME/myco-conf"
 USER_NAME="etcvi"
+
+echo "-> Upgrading default packages and removing old/unused packages"
+sudo apt update && sudo apt upgrade -y && sudo apt autoremove && sudo apt autoclean
+
+echo "-> Installing required packages (hostapd, dnsmasq, nginx)"
+sudo apt -y install hostapd dnsmasq nginx avahi-daemon libnss-mdns
 
 echo "-> Symlinking config files into /etc"
 sudo ln -sf "$REPO_DIR/$HOSTNAME/hostapd.conf"   /etc/hostapd/hostapd.conf
@@ -29,12 +35,6 @@ sudo chmod 600 "$REPO_DIR/$HOSTNAME/01-netcfg.yaml"
 
 sudo chown "$USER_NAME:$USER_NAME" "$REPO_DIR/default"
 sudo chmod 644 "$REPO_DIR/default"
-
-echo "-> Upgrading default packages and removing old/unused packages"
-sudo apt update && sudo apt upgrade -y && sudo apt autoremove && sudo apt autoclean
-
-echo "-> Installing required packages (hostapd, dnsmasq, nginx)"
-sudo apt -y install hostapd dnsmasq nginx avahi-daemon libnss-mdns
 
 echo "-> Masking wpa_supplicant and systemd-resolved"
 sudo systemctl stop wpa_supplicant 2>/dev/null || true
