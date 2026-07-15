@@ -2,7 +2,7 @@
 # Deploy myco AP config onto a fresh Armbian install
 set -euo pipefail
 
-HOSTNAME="inocybe"
+HOSTNAME="phellodon"
 REPO_DIR="$HOME/myco-conf"
 USER_NAME="etcvi"
 
@@ -48,8 +48,10 @@ echo "-> Fixing /etc/resolv.conf after masking"
 sudo rm -f /etc/resolv.conf
 echo "nameserver 127.0.0.1" | sudo tee /etc/resolv.conf > /dev/null
 
-echo "-> Adding hostname to /etc/hosts to avoid sudo resolution warnings"
-if ! grep -qxF "127.0.1.1 $HOSTNAME" /etc/hosts; then
+echo "==> Setting hostname entry in /etc/hosts"
+if grep -q "^127\.0\.1\.1" /etc/hosts; then
+    sudo sed -i "s/^127\.0\.1\.1.*/127.0.1.1 $HOSTNAME/" /etc/hosts
+else
     echo "127.0.1.1 $HOSTNAME" | sudo tee -a /etc/hosts > /dev/null
 fi
 
@@ -88,8 +90,9 @@ sudo systemctl enable avahi-daemon
 sudo systemctl enable nginx
 
 echo "-> Applying netplan config"
+sudo mv /etc/netplan/30-wifis-dhcp.yaml /etc/netplan/30-wifis-dhcp.yaml.bak
 sudo netplan generate
 sudo netplan apply
 
-echo "-> Done. Reboot to confirm everything starts cleanly:"
-echo "    sudo reboot"
+echo "-> Done. Rebooting to confirm everything starts cleanly."
+sudo reboot
